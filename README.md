@@ -1,26 +1,50 @@
 # Ghost Stage Shuffle
 
-《铁拳 8》超级幽灵战自动换场插件 · Windows x64 · Steam Build `26651490` · UE4SS `4.0.0`
+[发布说明与校验值 · Release notes and checksums](https://github.com/Kyle2077/GhostStageShuffle/releases/tag/v1.0.0-rc.1)
 
-在结算菜单选择「与下个对手对战」，确认另一名幽灵后，游戏会随机选择新场地。首战仍可自行选场。取消换人或再战原对手时保留原场地。无需快捷键和后台服务。
+**TEKKEN 8 · Super Ghost Battle**　|　Windows x64　|　Steam Build `26651490`　|　v1.0.0-rc.1
 
-**English** · In TEKKEN 8 Super Ghost Battle, confirming a different ghost draws a new stage. Rematches and cancellations keep the current stage. Pick the opening arena as usual.
+[下载 MSI · Windows installer](https://github.com/Kyle2077/GhostStageShuffle/releases/download/v1.0.0-rc.1/GhostStageShuffle-1.0.0-rc.1-x64.msi)　·　[下载 ZIP · Portable](https://github.com/Kyle2077/GhostStageShuffle/releases/download/v1.0.0-rc.1/GhostStageShuffle-1.0.0-rc.1-Portable-x64.zip)
 
-[中文插件说明](release/使用说明.md) · [English add-on guide](release/README.md) · [MSI build and tests](setup/MSI.md)
+## 中文
 
-## 安装方式
+首场照常选场。对战结束后，选择「与下个对手对战」并确认另一名幽灵，插件就会调用游戏的随机选场功能，排除上场的场地编号。取消换人、再战原对手或没有其他可用场地时，场地保持不变。无需快捷键或后台服务。
 
-下表列出构建生成的文件。GitHub 的 **Download ZIP** 下载的是源码。请退出游戏后选择一种安装方式。
+**先退出游戏，任选一种安装方式。** 两个包都内置 UE4SS 4.0.0，无需另行下载。GitHub 的 `Source code` 和 `Code → Download ZIP` 提供源码。
 
-| 文件名结尾 | 适合的环境 | 安装方法 |
-| --- | --- | --- |
-| `-x64.msi` | 希望使用 Windows 安装、修复和卸载功能 | 内置 UE4SS。打开后确认 Steam 游戏目录并安装。 |
-| `-Portable-x64.zip` | 全新安装 | 内置 UE4SS。将压缩包中的 `Polaris` 合并到含 `TEKKEN 8.exe` 的游戏根目录。 |
-| `-UE4SS.zip` | 已安装兼容的 UE4SS 4.0.0 | 仅复制插件，按[说明](release/使用说明.md)操作。 |
+- **MSI（推荐）**　双击安装包，确认自动识别的游戏目录，点击「安装」。如果未识别，请选择包含 `TEKKEN 8.exe` 的文件夹。MSI 未签名，Windows 可能显示未知发布者。
+- **ZIP 免安装版**　适合尚未安装加载器的玩家。将包内的 `Polaris` 文件夹解压到上述游戏根目录，与原有 `Polaris` 合并。解压后应能找到 `Polaris\Binaries\Win64\dwmapi.dll`。已有其他 Mod 时，建议使用 MSI 检查冲突，避免覆盖加载器或配置。
 
-已有其他 Mod 时，请保留原有加载器、配置和 Mod 列表。免安装包会写入 `dwmapi.dll`、`UE4SS-settings.ini` 和 `mods.txt`，直接覆盖可能影响其他 Mod。
+安装后正常启动游戏，进入「超级幽灵战」。仅针对本地模式，建议离线使用。UE4SS 随游戏启动，插件不会检查 Steam 是否离线。游戏更新后若主程序与支持版本不匹配，插件会停用换场功能。
 
-本项目针对本地超级幽灵战，建议离线使用。加载器会随游戏启动，插件不检查 Steam 的在线状态。游戏更新后若主程序哈希不匹配，插件将停用换场功能。日志保存在 `%LOCALAPPDATA%\GhostStageShuffle\Logs`。
+**卸载**　退出游戏。MSI 用户可在 Windows「已安装的应用」中卸载，或重新打开 MSI 进行修复或卸载。ZIP 用户请按下方清单移除插件，保留其他 Mod 共用的文件。
+
+## English
+
+Pick your first stage as usual. After a match, choose to fight the next opponent and confirm a different ghost. The mod asks the game to pick a random stage and excludes the previous stage ID. Rematching, canceling or finding no alternative leaves the stage unchanged. No hotkeys or background service are required.
+
+**Close the game and choose one package.** Both include UE4SS 4.0.0. GitHub’s `Source code` and `Code → Download ZIP` links are for developers.
+
+- **MSI (recommended)**　Run the installer, confirm the detected Steam folder and click **Install**. If needed, browse to the folder containing `TEKKEN 8.exe`. The MSI is unsigned, so Windows may show an unknown publisher warning.
+- **Portable ZIP**　For a clean installation, extract the archive’s `Polaris` folder into the game root, merging it with the existing folder. Check for `Polaris\Binaries\Win64\dwmapi.dll`. If you already use mods, use the MSI to check for conflicts and avoid overwriting your loader or settings.
+
+Launch the game normally and enter **Super Ghost Battle**. This mod is intended for local play. Offline use is recommended. UE4SS loads at game startup and the mod does not check Steam’s online status. Stage switching disables itself if the game executable no longer matches the supported build.
+
+**Uninstall**　Close the game. For MSI, use Windows **Installed apps** or reopen the installer to repair or remove the mod. For ZIP, follow the checklist below and keep files shared with other mods.
+
+### ZIP 卸载清单 · Portable removal
+
+在游戏目录的 `Polaris\Binaries\Win64` 下操作。 / Work inside `Polaris\Binaries\Win64` in the game folder.
+
+1. 删除 `ue4ss\Mods\GhostStageShuffle` 文件夹。 / Remove the `ue4ss\Mods\GhostStageShuffle` folder.
+2. 如保留 UE4SS，从 `ue4ss\Mods\mods.txt` 中仅删除 `GhostStageShuffle : 1` 这一行。 / If keeping UE4SS, remove only the `GhostStageShuffle : 1` entry from `ue4ss\Mods\mods.txt`.
+3. 只有在本包首次安装加载器且没有其他 Mod 或自定义配置时，才移除 `dwmapi.dll` 和 `ue4ss` 文件夹。 / Remove `dwmapi.dll` and the `ue4ss` folder only if this ZIP installed them and you have no other mods or custom settings.
+
+### 日志 · Logs
+
+`%LOCALAPPDATA%\GhostStageShuffle\Logs`　·　`ready` 表示加载成功。 / Look for `ready` to confirm the plugin loaded.
+
+[问题反馈 · Report an issue](https://github.com/Kyle2077/GhostStageShuffle/issues)　·　[UE4SS 4.0.0](https://github.com/UE4SS-RE/RE-UE4SS/releases/tag/v4.0.0)　·　[MinHook 1.3.4](https://github.com/TsudaKageyu/minhook/tree/v1.3.4)　·　[游戏许可协议 · Game EULA](https://store.steampowered.com/eula/1778820_eula_0)
 
 ## 从源码构建 · Build from source
 
