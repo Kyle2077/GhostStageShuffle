@@ -1,0 +1,16 @@
+Ghost Stage Shuffle  ·  1.0.0-rc.1
+
+For TEKKEN 8 on Windows x64, Steam build 26651490.
+
+Close the game. Confirm the detected TEKKEN 8 folder or browse to it and click Install. A clean installation includes UE4SS 4.0.0. No separate downloads are needed. Keep this installer to check, repair missing files or uninstall later. For protected folders, right-click and choose Run as administrator.
+
+Choose the first stage normally in Super Ghost Battle. Confirming another ghost requests a new random stage. A rematch, cancellation or lack of an alternative keeps the original behavior. No hotkeys or background service.
+
+The installer preserves a compatible pre-existing loader, user settings and other mods. Resolve conflicts with different loaders or disabled entries manually before continuing. Uninstall removes matching add-on files and any unchanged, unshared loader installed by this package. Saves and logs remain.
+
+Logs are stored in %LOCALAPPDATA%\GhostStageShuffle\Logs. Setup does not go online or upload logs. The mod and UE4SS load on game startup. For local use only. Test offline and avoid online matches. Online compatibility and account safety have not been verified.
+
+Unofficial. Review the game's license restrictions on modification and reverse engineering.
+https://store.steampowered.com/eula/1778820_eula_0
+https://github.com/UE4SS-RE/RE-UE4SS/releases/tag/v4.0.0
+https://github.com/TsudaKageyu/minhook/tree/v1.3.4
