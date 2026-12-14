@@ -9,7 +9,8 @@ from toolchain import ZIG
 from msi_ui import dialogs
 WORK=OUT/"msi"
 NAME="Ghost Stage Shuffle"
-MSI=release.DIST/f"GhostStageShuffle-{release.VERSION}-x64.msi"
+INSTALLER=release.VERSION+"-msi.2"
+MSI=release.DIST/f"GhostStageShuffle-{INSTALLER}-x64.msi"
 VERSION=release.VERSION.split("-")[0] # ProductVersion only accepts the numeric part
 def guid(s):
     return "{"+str(uuid.uuid5(uuid.NAMESPACE_URL,"urn:ghost-stage-shuffle:win64:"+s)).upper()+"}"
@@ -23,7 +24,8 @@ DIRS=[("GssRoot","TARGETDIR","."),("PolarisDir","GssRoot","Polaris"),("BinariesD
 FOLDERS={"":"WinDirGss","ue4ss":"UeDir","ue4ss/Mods":"ModsDir",d.ADDON:"PluginDir",d.ADDON+"/Scripts":"ScriptDir"}
 def manifest(files):
     def arr(sha):return "{"+",".join(map(str,bytes.fromhex(sha)))+"}"
-    lines=[f'#define GSS_BUILD L"{d.BUILD}"',f"static const unsigned char gameHash[32]={arr(d.GAME_SHA)};",
+    lines=[f'#define GSS_BUILD L"{d.BUILD}"',f'#define GSS_VERSION L"{INSTALLER}"',
+           f"static const unsigned char gameHash[32]={arr(d.GAME_SHA)};",
            "static const struct {LPCWSTR key,path;int loader;unsigned char sha[32];} files[]={"]
     for n,(path,data) in enumerate(files.items()):
         for key,name in [(d.PROXY,"PROXY"),(d.DLL,"RUNTIME"),(d.INI,"SETTINGS"),(d.MODS,"MODLIST")]:
@@ -31,8 +33,9 @@ def manifest(files):
         dest=path.replace("/",r"\\")
         lines.append('{L"F%d",L"%s",%d,%s},'%(n,dest,path not in d.ADDON_FILES,arr(d.digest(data))))
     (WORK/"manifest.h").write_text("\n".join(lines+["};"]),encoding="ascii")
-    subprocess.run([ZIG,"cc","-Os","-shared","-s","-Wall","-Wextra","-Werror","-I.",HERE/"msi_guard.c",
-                    "-lmsi","-lbcrypt","-lshell32","-lole32","-luser32","-o","Guard.dll"],cwd=WORK,check=True)
+    subprocess.run([ZIG,"rc","/fo","folder.res",HERE/"folder.rc"],cwd=WORK,check=True)
+    subprocess.run([ZIG,"cc","-Os","-shared","-s","-Wall","-Wextra","-Werror","-I.",HERE/"msi_guard.c","folder.res",
+                    "-lmsi","-lbcrypt","-lshell32","-lole32","-luser32","-lgdi32","-o","Guard.dll"],cwd=WORK,check=True)
 
 def dbnew(path):
     # Set code page before adding strings. MSI's summary code page alone doesn't set it.
@@ -71,7 +74,7 @@ def author(db,files):
         add("RegLocator",(prop+"Loc",root,key,name,kind))
         add("AppSearch",(prop,prop+"Loc"))
     add("CustomAction",("FromSteam",51,"GAMEFOLDER","[STEAMPATH]"),("FromSteam32",51,"GAMEFOLDER","[STEAM32]"),
-        *[(fn,1,"Guard",fn) for fn in ["BrowseGame","CheckGame","PrepareGame","VerifyGame"]])
+        *[(fn,1,"Guard",fn) for fn in ["ChooseGame","PrepareGame","VerifyGame"]])
     add("LaunchCondition",("VersionNT64","Windows x64 is required."))
     # Component key paths are HKCU records. Each file has exactly one owner.
     cab=m.CAB("Shuffle.cab")
@@ -92,7 +95,7 @@ def author(db,files):
     cab.commit(db)
     both=[("LaunchConditions",None,100),("AppSearch",None,400),
           ("FromSteam","NOT GAMEFOLDER AND STEAMPATH",420),("FromSteam32","NOT GAMEFOLDER AND STEAM32",430)]
-    add("InstallUISequence",*both,("StartDlg","NOT Installed",600),("ManageDlg","Installed AND NOT REMOVE AND NOT REINSTALL",610),
+    add("InstallUISequence",*both,("ChooseGame","NOT Installed AND UILevel = 5",600),("ManageDlg","Installed AND NOT REMOVE AND NOT REINSTALL",610),
         ("ProgressDlg",None,1100),("ExecuteAction",None,1300),("DoneDlg",None,-1),("FailedDlg",None,-3))
     needed=set("CostInitialize FileCost CostFinalize InstallValidate InstallInitialize AllocateRegistrySpace ProcessComponents UnpublishFeatures RemoveRegistryValues RemoveFiles InstallFiles WriteRegistryValues RegisterUser RegisterProduct PublishFeatures PublishProduct InstallFinalize".split())
     add("InstallExecuteSequence",*both,("PrepareGame",None,700),

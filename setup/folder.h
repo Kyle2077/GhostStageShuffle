@@ -1,0 +1,7 @@
+#define IDD_FOLDER 101
+#define IDC_FOLDER 1001
+#define IDC_BROWSE 1002
+#define IDC_STATUS 1003
+#define IDC_BRAND 1004
+#define IDC_LABEL 1005
+#define IDC_VERSION 1006

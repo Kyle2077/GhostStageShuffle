@@ -10,6 +10,8 @@
 #include <bcrypt.h>
 #include <wchar.h>
 #include <stdio.h>
+#include <wctype.h>
+#include "folder.h"
 #include "manifest.h"
 #define API __declspec(dllexport) UINT __stdcall
 #define N 1024
@@ -23,18 +25,26 @@ static void get(MSIHANDLE h,LPCWSTR prop,WCHAR *out){
 static int present(MSIHANDLE h,LPCWSTR prop){
     WCHAR v[N];get(h,prop,v);return *v!=0;
 }
-API BrowseGame(MSIHANDLE h){
+static int CALLBACK select_initial(HWND hwnd,UINT msg,LPARAM unused,LPARAM initial){
+    (void)unused;
+    if(msg==BFFM_INITIALIZED && initial && *(LPCWSTR)initial)
+        SendMessageW(hwnd,BFFM_SETSELECTIONW,TRUE,initial);
+    return 0;
+}
+static void browse(HWND owner){
+    WCHAR initial[N],path[MAX_PATH];
+    GetDlgItemTextW(owner,IDC_FOLDER,initial,N);
     HRESULT hr=CoInitializeEx(NULL,COINIT_APARTMENTTHREADED);
     BROWSEINFOW bi={0};
-    bi.hwndOwner=GetActiveWindow();
+    bi.hwndOwner=owner;
     bi.lpszTitle=L"选择游戏根目录  /  Select the TEKKEN 8 folder";
-    bi.ulFlags=BIF_RETURNONLYFSDIRS|BIF_NEWDIALOGSTYLE;
+    bi.ulFlags=BIF_RETURNONLYFSDIRS|BIF_USENEWUI;
+    bi.lpfn=select_initial;
+    bi.lParam=(LPARAM)initial;
     PIDLIST_ABSOLUTE id=SHBrowseForFolderW(&bi);
-    WCHAR p[MAX_PATH];
-    if(id&&SHGetPathFromIDListW(id,p)) MsiSetPropertyW(h,L"GAMEFOLDER",p);
+    if(id&&SHGetPathFromIDListW(id,path)) SetDlgItemTextW(owner,IDC_FOLDER,path);
     CoTaskMemFree(id);
     if(SUCCEEDED(hr)) CoUninitialize();
-    return ERROR_SUCCESS;
 }
 static int busy(void){
     HANDLE list=CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS,0);
@@ -194,10 +204,88 @@ static LPCWSTR plan(MSIHANDLE h,int execute,int verify){
     }
     return NULL;
 }
-API CheckGame(MSIHANDLE h){
-    LPCWSTR err=plan(h,0,0);
-    MsiSetPropertyW(h,L"GssProblem",err?err:L"");
-    return ERROR_SUCCESS;
+// Keep one source of truth while editing. Only commit the visible path on Install.
+typedef struct {MSIHANDLE session; HFONT title; int error;} FolderDialog;
+static int folder_text(HWND dlg,WCHAR *path){
+    int len=GetDlgItemTextW(dlg,IDC_FOLDER,path,N);
+    while(len>0&&iswspace(path[len-1]))path[--len]=0;
+    int start=0;
+    while(start<len&&iswspace(path[start]))++start;
+    if(start)memmove(path,path+start,(len-start+1)*sizeof(WCHAR));
+    return len>start;
+}
+static void edited(HWND dlg,FolderDialog *state){
+    WCHAR path[N];
+    int ready=folder_text(dlg,path);
+    EnableWindow(GetDlgItem(dlg,IDOK),ready);
+    state->error=0;
+    SetDlgItemTextW(dlg,IDC_STATUS,ready?
+        L"内含 UE4SS 4.0.0。更换幽灵时随机换场，再战保留场地。\r\nIncludes UE4SS 4.0.0. New ghosts shuffle stages. Rematches keep the stage.":
+        L"请选择包含 TEKKEN 8.exe 的文件夹。\r\nChoose the folder containing TEKKEN 8.exe.");
+}
+static INT_PTR CALLBACK folder_proc(HWND dlg,UINT msg,WPARAM wp,LPARAM lp){
+    FolderDialog *s=(FolderDialog *)GetWindowLongPtrW(dlg,DWLP_USER);
+    WCHAR path[N];
+    if(msg==WM_INITDIALOG){
+        s=(FolderDialog *)lp;
+        SetWindowLongPtrW(dlg,DWLP_USER,lp);
+        LOGFONTW font={0};
+        if(GetObjectW((HFONT)SendMessageW(dlg,WM_GETFONT,0,0),sizeof(font),&font)){
+            font.lfHeight=MulDiv(font.lfHeight,16,9);
+            font.lfWeight=FW_BOLD;
+            wcscpy(font.lfFaceName,L"Segoe UI");
+            s->title=CreateFontIndirectW(&font);
+            if(s->title)SendDlgItemMessageW(dlg,IDC_BRAND,WM_SETFONT,(WPARAM)s->title,TRUE);
+        }
+        SetDlgItemTextW(dlg,IDC_VERSION,L"TEKKEN 8    /    SUPER GHOST BATTLE    |    " GSS_VERSION L"    |    Steam " GSS_BUILD);
+        SendDlgItemMessageW(dlg,IDC_FOLDER,EM_SETLIMITTEXT,N-1,0);
+        get(s->session,L"GAMEFOLDER",path);
+        SetDlgItemTextW(dlg,IDC_FOLDER,path);
+        edited(dlg,s);
+        SetFocus(GetDlgItem(dlg,*path?IDOK:IDC_FOLDER));
+        return FALSE;
+    }
+    if(!s)return FALSE;
+    if(msg==WM_CTLCOLORSTATIC){
+        int id=GetDlgCtrlID((HWND)lp);
+        if(id==IDC_LABEL||id==IDC_BRAND||id==IDC_STATUS){
+            SetTextColor((HDC)wp,id==IDC_LABEL?RGB(0,94,86):id==IDC_STATUS&&s->error?RGB(160,39,24):RGB(20,40,60));
+            SetBkMode((HDC)wp,TRANSPARENT);
+            return (INT_PTR)GetSysColorBrush(COLOR_3DFACE);
+        }
+    }
+    if(msg==WM_CLOSE){EndDialog(dlg,IDCANCEL);return TRUE;}
+    if(msg!=WM_COMMAND)return FALSE;
+    switch(LOWORD(wp)){
+    case IDC_FOLDER:
+        if(HIWORD(wp)==EN_CHANGE)edited(dlg,s);
+        return TRUE;
+    case IDC_BROWSE:
+        browse(dlg);
+        return TRUE;
+    case IDCANCEL:
+        EndDialog(dlg,IDCANCEL);
+        return TRUE;
+    case IDOK:{
+        if(!folder_text(dlg,path))return TRUE;
+        LPCWSTR err=MsiSetPropertyW(s->session,L"GAMEFOLDER",path)==ERROR_SUCCESS?plan(s->session,0,0):INTERNAL;
+        if(err){
+            s->error=1;
+            SetDlgItemTextW(dlg,IDC_STATUS,err);
+        }else EndDialog(dlg,IDOK);
+        return TRUE;
+    }
+    }
+    return FALSE;
+}
+API ChooseGame(MSIHANDLE h){
+    FolderDialog s={.session=h};
+    HMODULE module;
+    if(!GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS|GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                           (LPCWSTR)&folder_proc,&module))return ERROR_INSTALL_FAILURE;
+    INT_PTR result=DialogBoxParamW(module,MAKEINTRESOURCEW(IDD_FOLDER),NULL,folder_proc,(LPARAM)&s);
+    if(s.title)DeleteObject(s.title);
+    return result==IDOK?ERROR_SUCCESS:result==IDCANCEL?ERROR_INSTALL_USEREXIT:ERROR_INSTALL_FAILURE;
 }
 static UINT fail(MSIHANDLE h,LPCWSTR err){
     if(!err)return ERROR_SUCCESS;

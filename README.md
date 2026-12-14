@@ -1,10 +1,10 @@
 # Ghost Stage Shuffle
 
-[发布说明与校验值 · Release notes and checksums](https://github.com/Kyle2077/GhostStageShuffle/releases/tag/v1.0.0-rc.1)
+[发布说明与校验值 · Release notes and checksums](https://github.com/Kyle2077/GhostStageShuffle/releases/tag/v1.0.0-rc.1-msi.2)
 
 **TEKKEN 8 · Super Ghost Battle**　|　Windows x64　|　Steam Build `26651490`　|　v1.0.0-rc.1
 
-[下载 MSI · Windows installer](https://github.com/Kyle2077/GhostStageShuffle/releases/download/v1.0.0-rc.1/GhostStageShuffle-1.0.0-rc.1-x64.msi)　·　[下载 ZIP · Portable](https://github.com/Kyle2077/GhostStageShuffle/releases/download/v1.0.0-rc.1/GhostStageShuffle-1.0.0-rc.1-Portable-x64.zip)
+[下载 MSI · Windows installer](https://github.com/Kyle2077/GhostStageShuffle/releases/download/v1.0.0-rc.1-msi.2/GhostStageShuffle-1.0.0-rc.1-msi.2-x64.msi)　·　[下载 ZIP · Portable](https://github.com/Kyle2077/GhostStageShuffle/releases/download/v1.0.0-rc.1-msi.2/GhostStageShuffle-1.0.0-rc.1-Portable-x64.zip)
 
 ## 中文
 
@@ -12,7 +12,7 @@
 
 **先退出游戏，任选一种安装方式。** 两个包都内置 UE4SS 4.0.0，无需另行下载。GitHub 的 `Source code` 和 `Code → Download ZIP` 提供源码。
 
-- **MSI（推荐）**　双击安装包，确认自动识别的游戏目录，点击「安装」。如果未识别，请选择包含 `TEKKEN 8.exe` 的文件夹。MSI 未签名，Windows 可能显示未知发布者。
+- **MSI（推荐）**　双击安装包，检查自动填入的游戏目录。若路径为空或不正确，点击「浏览」选择包含 `TEKKEN 8.exe` 的文件夹，或直接输入路径。确认输入框显示正确目录后点击「安装」。路径为空时按钮不可用。MSI 未签名，Windows 可能显示未知发布者。
 - **ZIP 免安装版**　适合尚未安装加载器的玩家。将包内的 `Polaris` 文件夹解压到上述游戏根目录，与原有 `Polaris` 合并。解压后应能找到 `Polaris\Binaries\Win64\dwmapi.dll`。已有其他 Mod 时，建议使用 MSI 检查冲突，避免覆盖加载器或配置。
 
 安装后正常启动游戏，进入「超级幽灵战」。仅针对本地模式，建议离线使用。UE4SS 随游戏启动，插件不会检查 Steam 是否离线。游戏更新后若主程序与支持版本不匹配，插件会停用换场功能。
@@ -25,7 +25,7 @@ Pick your first stage as usual. After a match, choose to fight the next opponent
 
 **Close the game and choose one package.** Both include UE4SS 4.0.0. GitHub’s `Source code` and `Code → Download ZIP` links are for developers.
 
-- **MSI (recommended)**　Run the installer, confirm the detected Steam folder and click **Install**. If needed, browse to the folder containing `TEKKEN 8.exe`. The MSI is unsigned, so Windows may show an unknown publisher warning.
+- **MSI (recommended)**　Check the detected Steam folder. If it is blank or incorrect, click **Browse** to select the folder containing `TEKKEN 8.exe` or type the path. Confirm the displayed folder and click **Install**. The button stays disabled while the field is empty. The MSI is unsigned, so Windows may show an unknown publisher warning.
 - **Portable ZIP**　For a clean installation, extract the archive’s `Polaris` folder into the game root, merging it with the existing folder. Check for `Polaris\Binaries\Win64\dwmapi.dll`. If you already use mods, use the MSI to check for conflicts and avoid overwriting your loader or settings.
 
 Launch the game normally and enter **Super Ghost Battle**. This mod is intended for local play. Offline use is recommended. UE4SS loads at game startup and the mod does not check Steam’s online status. Stage switching disables itself if the game executable no longer matches the supported build.

@@ -18,10 +18,10 @@ def query():
     rows=list(iter(view.Fetch,None))
     assert len(rows)==9 and sum(x.GetInteger(4) for x in rows)==sum(map(len,files.values()))
     view.Close()
-    view=db.OpenView("SELECT Text FROM Control WHERE Dialog_='StartDlg' AND Control='Go'")
+    view=db.OpenView("SELECT Text FROM Control WHERE Dialog_='ManageDlg' AND Control='Repair'")
     view.Execute(None)
     text=view.Fetch().GetString(1)
-    assert "安装" in text,text
+    assert "修复" in text,text
     view.Close()
     db.Close()
     print("PASS embedded file table and Chinese labels")
@@ -37,13 +37,6 @@ def query():
             assert not api.MsiGetPropertyW(h,"GAMEFOLDER",s,ct.byref(ct.c_uint(1024)))
         assert Path(s.value)==d.GAME,s.value
         print("PASS automatic Steam detection",s.value)
-        assert not api.MsiDoActionW(h,"CheckGame")
-        assert not api.MsiGetPropertyW(h,"GssProblem",s,ct.byref(ct.c_uint(1024)))
-        if (d.BIN/d.ADDON/"Scripts/main.lua").is_file():
-            assert "Ghost Stage Shuffle" in s.value,s.value
-        else:
-            assert not s.value,s.value
-        print("PASS Steam folder preflight (read only)")
     finally:api.MsiCloseHandle(h)
 
 def run():

@@ -1,0 +1,23 @@
+// Native path picker, shown only in the full MSI user interface.
+#pragma code_page(65001)
+#include <windows.h>
+#include "folder.h"
+
+LANGUAGE LANG_NEUTRAL, SUBLANG_NEUTRAL
+IDD_FOLDER DIALOGEX 0, 0, 394, 229
+STYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Ghost Stage Shuffle   |   TEKKEN 8"
+FONT 9, "Microsoft YaHei UI"
+BEGIN
+    LTEXT "Ghost Stage Shuffle", IDC_BRAND, 15, 9, 365, 23
+    LTEXT "", IDC_VERSION, 16, 34, 365, 15
+    CONTROL "", 1007, "Static", SS_ETCHEDHORZ, 0, 53, 394, 1
+    LTEXT "游戏安装目录    /    TEKKEN 8 folder", IDC_LABEL, 16, 65, 360, 16
+    EDITTEXT IDC_FOLDER, 16, 85, 274, 18, ES_AUTOHSCROLL | WS_TABSTOP
+    PUSHBUTTON "浏览 / Browse", IDC_BROWSE, 295, 83, 83, 22
+    LTEXT "", IDC_STATUS, 16, 112, 362, 43, SS_NOPREFIX
+    LTEXT "仅用于本地超级幽灵战，建议离线使用。  /  Local play only. Offline recommended.", 1008, 16, 161, 365, 17
+    CONTROL "", 1009, "Static", SS_ETCHEDHORZ, 0, 185, 394, 1
+    PUSHBUTTON "取消 / Cancel", IDCANCEL, 205, 195, 83, 23
+    DEFPUSHBUTTON "安装 / Install", IDOK, 295, 195, 83, 23, WS_DISABLED
+END
