@@ -2,21 +2,39 @@
 import zipfile
 import pefile
 import runtime as d
+from check_game import HEADS
 from toolchain import cc, compile_minhook, MH, OUT
 
-VERSION="1.0.0-rc.1"
+VERSION="1.0.0-rc.2"
 SRC=d.ROOT/"release"
 DIST=d.ROOT/"dist"
 ARCHIVE=DIST/f"GhostStageShuffle-{VERSION}-UE4SS.zip"
 NATIVE=d.ADDON+"/Scripts/GhostStageShuffle.dll"
 
+def native_header(profile):
+    digest=bytes.fromhex(profile["sha256"])
+    d.require(len(digest)==32 and profile["build"].isdecimal(),"Invalid executable identity")
+    lines=['#define SG_VERSION "'+VERSION+'"','#define SG_BUILD "'+profile["build"]+'"',
+           '#define GAME_SHA_BYTES {'+','.join(map(str,digest))+'}']
+    keys="SLOT_COPY GHOST_COMMITTED NEXT_BATTLE GHOST_PREPARE GHOST_REPLAY PICKER STAGES VS_OPTIONS CATALOG GAME_STATE OWNER SELECTION".split()
+    locations=profile["locations"]
+    d.require(set(keys)==set(locations),"Incomplete native profile")
+    for key in keys:
+        rva=int(locations[key],16)
+        d.require(0<rva<2**31,"Invalid location: "+key)
+        lines.append(f"#define SG_{key} {rva:#x}")
+    for key,signature in HEADS.items():
+        lines.append("#define SG_"+key+"_HEAD {"+",".join(map(str,bytes.fromhex(signature)))+"}")
+    stages=sorted(map(int,profile["stages"]))
+    d.require(stages and min(stages)>=0 and max(stages)<100,"Invalid battle stages")
+    lines.append("#define SG_STAGE_CASES "+" ".join(f"case {i}:" for i in stages))
+    return "\n".join(lines)+"\n"
+
 def compile_mod(folder,test=False):
     obj=compile_minhook()
     work=OUT/("portable-test" if test else "portable")
     work.mkdir(exist_ok=True)
-    defines=['#define SG_VERSION "'+VERSION+'"','#define SG_BUILD "'+d.BUILD+'"',
-             '#define GAME_SHA_BYTES {'+','.join(map(str,bytes.fromhex(d.GAME_SHA)))+'}']
-    (work/"local.h").write_text("\n".join(defines)+"\n",encoding="ascii")
+    (work/"local.h").write_text(native_header(d.PROFILE),encoding="ascii")
     dll=folder/"GhostStageShuffle.dll"
     cc("-shared","-DSG_PORTABLE","-s","-Wall","-Wextra","-Werror","-I"+str(work),
        d.ROOT/"src"/("fixture.c" if test else "ghost.c"),*obj,"-lbcrypt","-o",dll)
@@ -48,6 +66,9 @@ def unpack():
     return files
 
 def pack():
+    if (d.BIN/d.EXE).is_file():
+        from check_game import inspect
+        d.require(inspect()==d.PROFILE,"Review check_game.py --candidate before building for a changed game")
     DIST.mkdir(exist_ok=True)
     work=OUT/"package"
     work.mkdir(parents=True,exist_ok=True)
@@ -59,10 +80,14 @@ def pack():
         for name,body in sorted(files.items()):
             z.writestr(name,body)
         for name in ("README.md","使用说明.md"):
-            z.writestr(name,(SRC/name).read_bytes())
+            z.writestr(name,render_notes(SRC/name))
     d.require(unpack()==files,"Archive verification failed")
     ARCHIVE.with_suffix(".sha256").write_text(d.filehash(ARCHIVE)+"  "+ARCHIVE.name+"\n",encoding="ascii")
     print(ARCHIVE)
+
+
+def render_notes(path):
+    return path.read_text(encoding="utf8").replace("{{VERSION}}",VERSION).replace("{{BUILD}}",d.BUILD)
 
 
 if __name__=="__main__":

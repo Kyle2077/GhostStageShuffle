@@ -66,8 +66,8 @@ static Ptr battle(Ptr sys) {
 }
 static int view(View *v,int needGhost) {
     Ptr root,first,last,actor=0,item=0,fallback=0,target;
-    if (!ptr(image+0x9bdc458,&v->owner) || !(v->battle=battle(v->owner)) ||
-        !GET(v->battle+0x198,v->stage) || !ptr(image+0x9bddb18,&root) ||
+    if (!ptr(image+SG_OWNER,&v->owner) || !(v->battle=battle(v->owner)) ||
+        !GET(v->battle+0x198,v->stage) || !ptr(image+SG_SELECTION,&root) ||
         !ptr(root,&first) || !ptr(root+8,&last) || last<=first || last-first>256) return 0;
     for (Ptr it=first;it<last;it+=8) {
         Ptr entry;

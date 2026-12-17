@@ -1,16 +1,23 @@
 # Ghost Stage Shuffle
 
-[发布说明与校验值 · Release notes and checksums](https://github.com/Kyle2077/GhostStageShuffle/releases/tag/v1.0.0-rc.1-msi.2)
+**TEKKEN 8 · Super Ghost Battle**　|　Windows x64　|　Steam Build `27234463`　|　v1.0.0-rc.2
 
-**TEKKEN 8 · Super Ghost Battle**　|　Windows x64　|　Steam Build `26651490`　|　v1.0.0-rc.1
+[下载 MSI · Windows installer](https://github.com/Kyle2077/GhostStageShuffle/releases/download/v1.0.0-rc.2/GhostStageShuffle-1.0.0-rc.2-x64.msi)　·　[下载 ZIP · Portable](https://github.com/Kyle2077/GhostStageShuffle/releases/download/v1.0.0-rc.2/GhostStageShuffle-1.0.0-rc.2-Portable-x64.zip)
 
-[下载 MSI · Windows installer](https://github.com/Kyle2077/GhostStageShuffle/releases/download/v1.0.0-rc.1-msi.2/GhostStageShuffle-1.0.0-rc.1-msi.2-x64.msi)　·　[下载 ZIP · Portable](https://github.com/Kyle2077/GhostStageShuffle/releases/download/v1.0.0-rc.1-msi.2/GhostStageShuffle-1.0.0-rc.1-Portable-x64.zip)
+[发布说明与校验值 · Release notes and checksums](https://github.com/Kyle2077/GhostStageShuffle/releases/tag/v1.0.0-rc.2)　·　[游戏更新后的适配检查 · Compatibility checks](MAINTENANCE.md)
 
 ## 中文
 
 首场照常选场。对战结束后，选择「与下个对手对战」并确认另一名幽灵，插件就会调用游戏的随机选场功能，排除上场的场地编号。取消换人、再战原对手或没有其他可用场地时，场地保持不变。无需快捷键或后台服务。
 
-**先退出游戏，任选一种安装方式。** 两个包都内置 UE4SS 4.0.0，无需另行下载。GitHub 的 `Source code` 和 `Code → Download ZIP` 提供源码。
+**从 RC1 升级**　先退出游戏。RC1 仅适配 Steam 构建 `26651490`。游戏更新到 `27234463` 后，请按原安装方式升级。
+
+- **原来使用 MSI**　先在 Windows「已安装的应用」中卸载旧版 Ghost Stage Shuffle，再运行 RC2 MSI。
+- **原来手动解压 ZIP**　从 RC2 免安装包中只替换下方的 DLL，保留现有 UE4SS、配置和其他 Mod。
+
+`Polaris\Binaries\Win64\ue4ss\Mods\GhostStageShuffle\Scripts\GhostStageShuffle.dll`
+
+**首次安装**　先退出游戏，任选一种安装方式。两个包都内置 UE4SS 4.0.0，无需另行下载。GitHub 的 `Source code` 和 `Code → Download ZIP` 提供源码。
 
 - **MSI（推荐）**　双击安装包，检查自动填入的游戏目录。若路径为空或不正确，点击「浏览」选择包含 `TEKKEN 8.exe` 的文件夹，或直接输入路径。确认输入框显示正确目录后点击「安装」。路径为空时按钮不可用。MSI 未签名，Windows 可能显示未知发布者。
 - **ZIP 免安装版**　适合尚未安装加载器的玩家。将包内的 `Polaris` 文件夹解压到上述游戏根目录，与原有 `Polaris` 合并。解压后应能找到 `Polaris\Binaries\Win64\dwmapi.dll`。已有其他 Mod 时，建议使用 MSI 检查冲突，避免覆盖加载器或配置。
@@ -23,7 +30,14 @@
 
 Pick your first stage as usual. After a match, choose to fight the next opponent and confirm a different ghost. The mod asks the game to pick a random stage and excludes the previous stage ID. Rematching, canceling or finding no alternative leaves the stage unchanged. No hotkeys or background service are required.
 
-**Close the game and choose one package.** Both include UE4SS 4.0.0. GitHub’s `Source code` and `Code → Download ZIP` links are for developers.
+**Upgrading from RC1** · Close the game first. RC1 supports Steam build `26651490` only. For build `27234463`, follow the instructions for your original installation.
+
+- **MSI** · Uninstall the previous Ghost Stage Shuffle through Windows **Installed apps**, then run the RC2 MSI.
+- **Portable ZIP** · From the RC2 ZIP, replace only the DLL below. Keep your existing UE4SS files, settings and other mods.
+
+`Polaris\Binaries\Win64\ue4ss\Mods\GhostStageShuffle\Scripts\GhostStageShuffle.dll`
+
+**First installation** · Close the game and choose one package. Both include UE4SS 4.0.0. GitHub’s `Source code` and `Code → Download ZIP` links are for developers.
 
 - **MSI (recommended)**　Check the detected Steam folder. If it is blank or incorrect, click **Browse** to select the folder containing `TEKKEN 8.exe` or type the path. Confirm the displayed folder and click **Install**. The button stays disabled while the field is empty. The MSI is unsigned, so Windows may show an unknown publisher warning.
 - **Portable ZIP**　For a clean installation, extract the archive’s `Polaris` folder into the game root, merging it with the existing folder. Check for `Polaris\Binaries\Win64\dwmapi.dll`. If you already use mods, use the MSI to check for conflicts and avoid overwriting your loader or settings.
@@ -54,10 +68,10 @@ Launch the game normally and enter **Super Ghost Battle**. This mod is intended 
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe release_mod.py
-.\.venv\Scripts\python.exe test_release.py -v
+.\.venv\Scripts\python.exe -m unittest -v test_game test_release
 ```
 
-这一步生成插件 ZIP 并用模拟对局测试换场逻辑，无需游戏或 UE4SS 安装。编译器由固定版本的 `ziglang` 提供。
+这一步生成插件 ZIP 并用模拟对局测试换场逻辑。编译器由固定版本的 `ziglang` 提供。检测到本地游戏时会额外核对 Steam 构建和换场流程，未安装游戏时使用仓库中的版本配置。
 
 要构建内置加载器的 ZIP 和 MSI，请将 [UE4SS 4.0.0](https://github.com/UE4SS-RE/RE-UE4SS/releases/tag/v4.0.0) 的标准发行压缩包以 `UE4SS_v4.0.0.zip` 文件名放在仓库根目录。构建脚本会核对 `runtime.py` 中的 SHA-256。随后执行以下命令。
 

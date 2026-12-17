@@ -13,9 +13,9 @@ using System.Linq;
 [assembly:AssemblyTitle("Ghost Stage Shuffle Setup")]
 [assembly:AssemblyProduct("Ghost Stage Shuffle")]
 [assembly:AssemblyDescription("Offline installer for TEKKEN 8 / Super Ghost Battle")]
-[assembly:AssemblyVersion("1.0.0.1")]
-[assembly:AssemblyFileVersion("1.0.0.1")]
-[assembly:AssemblyInformationalVersion("1.0.0-rc.1")]
+[assembly:AssemblyVersion("1.0.0.2")]
+[assembly:AssemblyFileVersion("1.0.0.2")]
+[assembly:AssemblyInformationalVersion(Shuffle.Bundle.Version)]
 namespace Shuffle {
 public sealed class Window:Form {
     float factor;

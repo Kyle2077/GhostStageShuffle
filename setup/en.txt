@@ -1,6 +1,6 @@
-Ghost Stage Shuffle  ·  1.0.0-rc.1
+Ghost Stage Shuffle  ·  {{VERSION}}
 
-For TEKKEN 8 on Windows x64, Steam build 26651490.
+For TEKKEN 8 on Windows x64, Steam build {{BUILD}}.
 
 Close the game. Confirm the detected TEKKEN 8 folder or browse to it and click Install. A clean installation includes UE4SS 4.0.0. No separate downloads are needed. Keep this installer to check, repair missing files or uninstall later. For protected folders, right-click and choose Run as administrator.
 

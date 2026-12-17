@@ -55,7 +55,7 @@ def build():
         code+='{"'+name+'","'+d.digest(buf)+'"},\n'
     (OUT/"Bundle.cs").write_text(code+'};}}\n',encoding="utf8")
     for lang in ["zh","en"]:
-        headings=(HERE/(lang+".txt")).read_text(encoding="utf8")
+        headings=release.render_notes(HERE/(lang+".txt"))
         for name,license in [("UE4SS 4.0.0",d.LICENSE),("MinHook 1.3.4",d.ADDON+"/MinHook-LICENSE.txt")]:
             headings+="\n\n"+name+"\n\n"+files[license].decode("utf-8-sig").replace("\r","")
         (OUT/(lang+".txt")).write_text(headings,encoding="utf8")

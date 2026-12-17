@@ -1,6 +1,6 @@
-# Ghost Stage Shuffle 1.0.0-rc.1
+# Ghost Stage Shuffle {{VERSION}}
 
-A release candidate for local Super Ghost Battle in TEKKEN 8 on Windows x64, Steam build 26651490. Requires [UE4SS 4.0.0](https://github.com/UE4SS-RE/RE-UE4SS/releases/tag/v4.0.0).
+A release candidate for local Super Ghost Battle in TEKKEN 8 on Windows x64, Steam build {{BUILD}}. Requires [UE4SS 4.0.0](https://github.com/UE4SS-RE/RE-UE4SS/releases/tag/v4.0.0).
 
 Choose the first stage normally. Confirm a different opponent on the results screen to request a new stage from the game's own random picker. Rematches, canceling and exiting should keep the original behavior. No hotkeys, extra services or per-session quota. The mod rejects the previous stage ID, with at most 16 draws per change. If validation fails or no alternative is found, it leaves the stage unchanged.
 

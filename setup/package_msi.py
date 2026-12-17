@@ -9,7 +9,7 @@ from toolchain import ZIG
 from msi_ui import dialogs
 WORK=OUT/"msi"
 NAME="Ghost Stage Shuffle"
-INSTALLER=release.VERSION+"-msi.2"
+INSTALLER=release.VERSION
 MSI=release.DIST/f"GhostStageShuffle-{INSTALLER}-x64.msi"
 VERSION=release.VERSION.split("-")[0] # ProductVersion only accepts the numeric part
 def guid(s):

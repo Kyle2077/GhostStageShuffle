@@ -32,9 +32,10 @@ EX int FixtureInit(int arena,int side) {
     prepare_original=fixture_prepare;
     stage=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,32);
     if(!stage) return 0;
-    image=(Ptr)roots-0x9bdc458;
+    _Static_assert(SG_SELECTION>SG_OWNER && SG_SELECTION-SG_OWNER+8<=sizeof roots,"Adjust fixture roots for this build");
+    image=(Ptr)roots-SG_OWNER;
     put(roots,0,(Ptr)sys);
-    put(roots,0x9bddb18-0x9bdc458,(Ptr)params);
+    put(roots,SG_SELECTION-SG_OWNER,(Ptr)params);
     put(sys,0x28,(Ptr)loc);put(sys,0x50,(Ptr)sys);put(sys,0x58,1);
     put(sys,0x60,(Ptr)table);put(sys,0x78,1);number(sys,0x88,1);
     put(table,16,(Ptr)node);put(table,24,(Ptr)node);
@@ -56,10 +57,10 @@ EX void Target(int index) { Ghost g={1,index};memcpy(loc+0x1e0,&g,sizeof g); }
 EX int Commit(int index,int slot,int isGhost){
     Ghost g={1,index};
     memcpy(incoming+0x4c,&g,sizeof g);
-    return (int)commit_opponent(isGhost ? image+GHOST_COMMITTED : 0,settings,slot,incoming);
+    return (int)commit_opponent(isGhost ? image+SG_GHOST_COMMITTED : 0,settings,slot,incoming);
 }
 EX int PrepareFixture(int mode){
-    Ptr who=mode==2?0:mode==0?image+GHOST_REPLAY:image+GHOST_PREPARE;
+    Ptr who=mode==2?0:mode==0?image+SG_GHOST_REPLAY:image+SG_GHOST_PREPARE;
     return next_battle(who,NULL,NULL,mode==1 || mode==2);
 }
 EX void Fault(int which) {

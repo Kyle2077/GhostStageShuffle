@@ -1,6 +1,6 @@
-"""Shared build inputs. The game folder is used only by installer integration tests."""
+"""Shared build inputs for the add-on, compatibility checks and installers."""
 from pathlib import Path
-import hashlib, os, re, subprocess, zipfile, winreg
+import hashlib, json, os, re, subprocess, zipfile, winreg
 
 def find_game():
     if os.getenv("TEKKEN8_DIR"):
@@ -18,8 +18,9 @@ ROOT = Path(__file__).resolve().parent
 GAME = find_game()
 BIN = GAME / "Polaris/Binaries/Win64"
 EXE = "Polaris-Win64-Shipping.exe"
-BUILD = "26651490"
-GAME_SHA = "b1b39950fb7c8cffa60fd8f51d4bd087d561bb78258e530106f884bb69a6456e"
+PROFILE = json.loads((ROOT/"game_build.json").read_text(encoding="ascii"))
+BUILD = PROFILE["build"]
+GAME_SHA = PROFILE["sha256"]
 ZIP_SHA = "251ad0d1381a241750e036f5918cbf2b5d7ec58ebc608cb2dd09d459d0c81e45"
 ZIP = ROOT / "UE4SS_v4.0.0.zip"
 DLL="ue4ss/UE4SS.dll"

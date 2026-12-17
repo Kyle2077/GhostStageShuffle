@@ -1,6 +1,6 @@
-Ghost Stage Shuffle  ·  1.0.0-rc.1
+Ghost Stage Shuffle  ·  {{VERSION}}
 
-Windows x64 本地超级幽灵战插件。只适配 TEKKEN 8 Steam 构建 26651490。
+Windows x64 本地超级幽灵战插件。只适配 TEKKEN 8 Steam 构建 {{BUILD}}。
 
 退出游戏，确认自动识别的目录或浏览到 TEKKEN 8 文件夹，点击安装。全新安装内含 UE4SS 4.0.0 和插件，无需下载。安装后保留本程序，重新运行可检查、补回缺失文件或卸载。需要写入权限的目录可以右键选择以管理员身份运行。
 

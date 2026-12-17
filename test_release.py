@@ -25,13 +25,27 @@ def child(folder,fixture):
     mod.Commit(7,1,0)                 # wrong game route
     mod.PrepareFixture(1)
     assert mod.Current()==11 and mod.GetCount(2)==0
+    # The original game store still wrote 7 even though the mod ignored that route.
+    mod.Target(7)
+    mod.Commit(7,1,1)                 # explicit re-selection of the same ghost
+    mod.PrepareFixture(1)
+    assert mod.Current()==11 and mod.GetCount(2)==0
+    mod.Target(6)
+    mod.Commit(6,1,1)
+    mod.PrepareFixture(2)             # unrelated setup must consume stale confirmation
+    mod.PrepareFixture(1)
+    assert mod.Current()==11 and mod.GetCount(2)==0
+    mod.Target(7)
+    mod.Commit(7,0,1)                 # wrong opponent slot
+    mod.PrepareFixture(1)
+    assert mod.Current()==11 and mod.GetCount(2)==0
     for i in range(8,20):
         mod.Target(i)
         old=mod.Current()
         assert mod.Commit(i,1,1)==927 and mod.PrepareFixture(1)==19
         assert mod.Current()!=old
     mod.PrepareFixture(0)
-    assert mod.GetCount(1)==15
+    assert mod.GetCount(1)==19
 
 
 class Portable(unittest.TestCase):
@@ -82,6 +96,9 @@ class Portable(unittest.TestCase):
             events=[row["event"] for row in data]
             self.assertEqual(events[:2],["starting","ready"])
             self.assertEqual(events.count("ready"),1)
+            self.assertEqual(events.count("same_ghost"),1)
+            self.assertEqual(events.count("context_unverified"),1)
+            self.assertEqual(events.count("stage_requested"),12)
             self.assertEqual(events.count("rematch_unchanged"),2)
             self.assertEqual(events.count("configuration_applied"),12)
             for row in data:
